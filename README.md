@@ -41,8 +41,11 @@ EMA Teacher Update: Smoothens the teacher model's updates to ensure stable learn
 
 ## Experimental Setup
 1.Datasets: BigVul, MegaVul
+
 2.Evaluation Metrics: Accuracy (Acc), Precision (Prec), Recall (Rec), F1-score (F1), Matthews Correlation Coefficient (MCC).
+
 3.Pre-trained Backbone Models: UniXcoder, CodeT5+
+
 4.Hardware: NVIDIA GeForce RTX 4090 GPU with 24 GB of memory.
 
 ## Usage

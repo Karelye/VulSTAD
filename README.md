@@ -40,10 +40,10 @@ EMA Teacher Update: Smoothens the teacher model's updates to ensure stable learn
 - VulSTAD with all modules achieved the best results, showing the importance of each component.
 
 ## Experimental Setup
-Datasets: BigVul, MegaVul
-Evaluation Metrics: Accuracy (Acc), Precision (Prec), Recall (Rec), F1-score (F1), Matthews Correlation Coefficient (MCC).
-Pre-trained Backbone Models: UniXcoder, CodeT5+
-Hardware: NVIDIA GeForce RTX 4090 GPU with 24 GB of memory.
+# Datasets: BigVul, MegaVul
+# Evaluation Metrics: Accuracy (Acc), Precision (Prec), Recall (Rec), F1-score (F1), Matthews Correlation Coefficient (MCC).
+# Pre-trained Backbone Models: UniXcoder, CodeT5+
+# Hardware: NVIDIA GeForce RTX 4090 GPU with 24 GB of memory.
 
 ## Usage
 - Uncertainty Estimation: Improving pseudo-label reliability under distribution shift.

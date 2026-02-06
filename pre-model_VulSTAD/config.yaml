@@ -1,0 +1,120 @@
+comment: 'SSVD(LineVul) - 简化版本 + 知识蒸馏'
+
+# ============================================================================
+# 数据配置
+# ============================================================================
+data:
+  max_seq_len: 512
+  ssl_data_path: ''
+  label_rate: 0.1
+  slice: ''
+  ckpt_path: 'LineVul_SSVD/checkpoint'
+  teacher_path: ''
+  # Parquet数据集配置
+  use_parquet: true
+  parquet_train_path: './dataset/train_labeled.parquet'
+  parquet_val_path: './dataset/val.parquet'
+  parquet_test_path: './dataset/test.parquet'
+  parquet_unlabeled_path: './dataset/train_unlabeled.parquet'
+  cwe_column: 'CWE ID'
+  code_column: 'func_before'
+
+# ============================================================================
+# 训练配置
+# ============================================================================
+train:
+  # 模型配置
+  # 支持的模型路径:
+  #   - CodeBERT: ./codebert, microsoft/codebert-base
+  #   - CodeT5: ./codet5, Salesforce/codet5-base
+  #   - CodeT5+: ./codet5p, Salesforce/codet5p-220m, Salesforce/codet5p-770m
+  transformers_model_name: './codebert'
+  # 模型类型: auto(自动检测), codebert, codet5, codet5p, unixcoder
+  model_type: 'auto'
+  emb_dim: 768
+  epoch_stop_patience: 30
+  self_train_patience: 5
+  self_train_max_epoch: 15
+  patience_delta: 0.005
+  random_seed: 2023
+  batch_size: 16
+  label_batch_size: 6
+  eval_batch_size: 16
+  bert_lr: 0.00005
+  weight_decay: 0.00000001
+  stopper_mode: 'f1acc'
+
+# ============================================================================
+# 损失函数配置
+# ============================================================================
+loss:
+  loss_type: 'CE'                   # CE / FocalLoss / NRCE
+  focal_alpha: 0.25
+  coef_student: 0.5                 # SSVD对比损失系数
+  contrastive_type: 'ssvd_trip'
+  ssvd_trip_alpha: 0.1
+  ema_decay: 0.999                  # EMA教师更新衰减率
+  use_ema: True                     # 是否使用EMA更新教师模型
+
+# ============================================================================
+# 采样配置
+# ============================================================================
+sampling:
+  sampling_scheme: 'IG_class'       # 基于信息增益的类别平衡采样
+  mc_dropout_iters: 10              # MC Dropout迭代次数
+  sampling_rate: 0.25               # 每轮采样比例
+  eval_pool_size: 5000              # 评估池大小
+  use_pseudo_label: True            # 是否使用伪标签生成
+
+# ============================================================================
+# 知识蒸馏配置 (核心功能)
+# ============================================================================
+distillation:
+  enabled: True                     # 是否启用知识蒸馏
+  
+  # --- 软标签蒸馏 (Soft Label Distillation) ---
+  use_soft_labels: True             # 使用教师软标签
+  temperature: 4.0                  # 蒸馏温度 (T越大分布越平滑)
+  alpha: 0.7                        # 蒸馏损失权重 (1-alpha为硬标签权重)
+  
+  # --- 特征蒸馏 (Feature Distillation) ---
+  use_feature_distill: True         # 是否蒸馏中间特征
+  feature_loss_type: 'mse'          # mse / cosine / attention
+  feature_weight: 0.5               # 特征蒸馏损失权重
+  
+  # --- 注意力蒸馏 (Attention Distillation) ---
+  use_attention_distill: False      # 是否蒸馏注意力分布
+  attention_weight: 0.1             # 注意力蒸馏损失权重
+  
+  # --- 渐进式蒸馏 ---
+  use_progressive: True             # 是否使用渐进式蒸馏
+  warmup_epochs: 3                  # 预热epoch数 (逐渐增加蒸馏权重)
+
+# ============================================================================
+# 半监督学习配置 (简化版)
+# ============================================================================
+ssl:
+  # --- 伪标签过滤 ---
+  confidence_threshold: 0.8         # 伪标签置信度阈值
+  use_class_balance: True           # 是否进行类别平衡采样
+  
+  # --- 分布对齐 ---
+  use_distribution_align: False     # 是否使用分布对齐 (关闭以简化)
+  
+  # --- 一致性正则化 ---
+  use_consistency: False            # 是否使用一致性正则化 (关闭以简化)
+
+# ============================================================================
+# 数据增强配置
+# ============================================================================
+augmentation:
+  enabled: False                    # 是否启用数据增强 (替代伪标签)
+  strategy: 'medium'                # 增强策略: light, medium, heavy
+  num_augments: 1                   # 每个样本生成的增强数量
+  augment_prob: 0.5                 # 增强概率
+  
+  # --- 细粒度控制 ---
+  token_delete_prob: 0.1            # Token删除概率
+  token_replace_prob: 0.1           # Token替换概率
+  identifier_replace_prob: 0.15     # 标识符替换概率
+  statement_swap_prob: 0.1          # 语句交换概率
